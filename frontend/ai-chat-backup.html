@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorderlessAI - AI Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .chat-container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0001;
+        }
+
+        h2 {
+            color: #263b70;
+            text-align: center;
+        }
+
+        #chatBox {
+            min-height: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #263b70;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .clear-btn {
+            background: #d9534f;
+        }
+
+        .message {
+            margin: 12px 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            color: #263b70;
+        }
+
+        .bot {
+            color: #222;
+        }
+
+        /* Markdown formatting */
+        .message h1,
+        .message h2,
+        .message h3 {
+            color: #263b70;
+            margin-bottom: 8px;
+        }
+
+        .message ul,
+        .message ol {
+            padding-left: 25px;
+        }
+
+        .message li {
+            margin-bottom: 5px;
+        }
+
+        .message p {
+            margin: 8px 0;
+        }
+
+        .message strong {
+            color: #263b70;
+        }
+
+        .message pre {
+            background: #f1f3f8;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+    </style>
+    <script src="config.js"></script>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <h2>BorderlessAI Assistant</h2>
+
+    <div id="chatBox">
+        <p>Welcome! Ask me your compliance questions.</p>
+    </div>
+
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="prompt"
+            placeholder="Ask your compliance question..."
+            onkeydown="if(event.key === 'Enter') sendMessage()"
+        >
+
+        <button id="sendButton" onclick="sendMessage()">
+            Send
+        </button>
+
+        <button class="clear-btn" onclick="clearChat()">
+            Clear Chat
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Markdown parser and HTML sanitizer -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script>
+
+let chatHistory = [];
+
+async function sendMessage() {
+
+    const promptInput = document.getElementById("prompt");
+    const chatBox = document.getElementById("chatBox");
+    const sendButton = document.getElementById("sendButton");
+
+    const prompt = promptInput.value.trim();
+
+    if (!prompt) {
+        alert("Please enter a question.");
+        return;
+    }
+
+    // Display user message safely
+    const userMessage = document.createElement("p");
+    userMessage.className = "message user";
+    userMessage.textContent = "You: " + prompt;
+    chatBox.appendChild(userMessage);
+
+    // Save question in history
+    chatHistory.push({
+        role: "user",
+        text: prompt
+    });
+
+    promptInput.value = "";
+    sendButton.disabled = true;
+
+    const loadingMessage = document.createElement("p");
+    loadingMessage.className = "message bot";
+    loadingMessage.textContent = "Gemini is thinking...";
+    chatBox.appendChild(loadingMessage);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+
+        const response = await fetch(
+            `${window.BORDERLESS_API_BASE}/api/ai/ask`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    history: chatHistory
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("API request failed");
+        }
+
+        const data = await response.json();
+
+        loadingMessage.remove();
+
+        // Display formatted Gemini answer
+        const answer = document.createElement("div");
+        answer.className = "message bot";
+
+        if (typeof marked !== "undefined" &&
+            typeof DOMPurify !== "undefined") {
+
+            answer.innerHTML = DOMPurify.sanitize(
+                marked.parse(data.answer)
+            );
+
+        } else {
+            answer.textContent = data.answer;
+        }
+
+        chatBox.appendChild(answer);
+
+        // Save Gemini answer in history
+        chatHistory.push({
+            role: "model",
+            text: data.answer
+        });
+
+    } catch (error) {
+
+        loadingMessage.remove();
+
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "message bot";
+        errorMessage.textContent =
+            "Unable to connect to AI. Please try again.";
+
+        chatBox.appendChild(errorMessage);
+
+        chatHistory.pop();
+
+    } finally {
+
+        sendButton.disabled = false;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    }
+}
+
+
+// Clear Chat Function
+function clearChat() {
+
+    chatHistory = [];
+
+    const chatBox = document.getElementById("chatBox");
+
+    chatBox.innerHTML =
+        "<p>Welcome! Ask me your compliance questions.</p>";
+
+    document.getElementById("prompt").value = "";
+
+}
+
+</script>
+
+</body>
+</html>
+
+

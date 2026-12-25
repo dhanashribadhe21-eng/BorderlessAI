@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BorderlessAI - Alerts</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.alerts-page {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.alerts-subtitle { color: #666; }
+
+.alert-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin: 30px 0;
+}
+
+.alert-summary-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.alert-summary-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.alert-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.alert-controls select,
+.alert-controls button,
+.read-button {
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    cursor: pointer;
+    background: white;
+}
+
+.alert-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-left: 5px solid #98a2b3;
+}
+
+.alert-item.important { border-left-color: #d92d20; }
+.alert-item.review { border-left-color: #f79009; }
+.alert-item.normal { border-left-color: #039855; }
+
+.alert-item.unread { background: #f0f6ff; }
+
+.alert-item h3 { margin-top: 0; }
+.alert-item p { color: #666; line-height: 1.5; }
+
+.alert-badge {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.important .alert-badge {
+    color: #b42318;
+    background: #fee4e2;
+}
+
+.review .alert-badge {
+    color: #b54708;
+    background: #fef0c7;
+}
+
+.normal .alert-badge {
+    color: #027a48;
+    background: #d1fadf;
+}
+
+.read-button {
+    display: block;
+    margin-top: 12px;
+    color: #2457a7;
+    font-weight: bold;
+}
+
+.no-alerts {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    color: #666;
+}
+
+@media(max-width:600px) {
+    .alert-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+    <script src="config.js"></script>
+</head>
+
+<body>
+
+<header>
+<nav class="navbar">
+    <div class="logo">BorderlessAI</div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="compliance.html">Compliance</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="documents.html">Documents</a>
+        <a href="risks.html">Risks</a>
+        <a href="alerts.html">Alerts</a>
+    </div>
+</nav>
+</header>
+
+<main class="alerts-page">
+
+<h1>Regulatory Alerts</h1>
+
+<p class="alerts-subtitle">
+    Review notifications generated from your current compliance risks.
+</p>
+
+<div class="alert-summary">
+
+    <div class="alert-summary-card">
+        <h3>Important Alerts</h3>
+        <p id="importantCount">0</p>
+    </div>
+
+    <div class="alert-summary-card">
+        <h3>Review Alerts</h3>
+        <p id="reviewCount">0</p>
+    </div>
+
+    <div class="alert-summary-card">
+        <h3>Total Alerts</h3>
+        <p id="totalCount">0</p>
+    </div>
+
+    <div class="alert-summary-card">
+        <h3>Unread Alerts</h3>
+        <p id="unreadCount">0</p>
+    </div>
+
+</div>
+
+<section>
+    <h2>Current Alerts</h2>
+
+    <div class="alert-controls">
+        <select id="filter">
+            <option value="all">All Alerts</option>
+            <option value="important">Important</option>
+            <option value="review">Review</option>
+            <option value="normal">Normal</option>
+            <option value="unread">Unread Only</option>
+        </select>
+
+        <button type="button" id="refreshButton">
+            Refresh Alerts
+        </button>
+    </div>
+
+    <p id="status"></p>
+
+    <div id="alertContainer">
+        <p class="no-alerts">Loading alerts...</p>
+    </div>
+</section>
+
+</main>
+
+<script>
+
+const API_URL = `${window.BORDERLESS_API_BASE}/api/risks`;
+const READ_KEY = "borderlessAIReadAlerts";
+
+let allAlerts = [];
+
+let readAlerts;
+
+try {
+    const saved = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
+    readAlerts = new Set(Array.isArray(saved) ? saved.map(String) : []);
+} catch {
+    readAlerts = new Set();
+}
+
+function getCategory(level) {
+    const value = (level || "").trim().toLowerCase();
+
+    if (value === "high") return "important";
+    if (value === "medium") return "review";
+    return "normal";
+}
+
+async function loadAlerts() {
+
+    const container = document.getElementById("alertContainer");
+    const status = document.getElementById("status");
+
+    container.innerHTML =
+        '<p class="no-alerts">Loading alerts...</p>';
+
+    status.textContent = "";
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Backend error: " + response.status);
+        }
+
+        const risks = await response.json();
+
+        if (!Array.isArray(risks)) {
+            throw new Error("Invalid backend response.");
+        }
+
+        allAlerts = risks;
+
+        updateSummary();
+        renderAlerts();
+
+        status.textContent = "Alerts loaded successfully.";
+
+    } catch (error) {
+
+        console.error("Alert loading error:", error);
+
+        container.textContent =
+            "Unable to load alerts: " + error.message;
+
+        status.textContent =
+            "Please check whether backend is running.";
+
+    }
+}
+
+function updateSummary() {
+
+    let important = 0;
+    let review = 0;
+
+    allAlerts.forEach(alert => {
+
+        const category = getCategory(alert.level);
+
+        if (category === "important") important++;
+        if (category === "review") review++;
+
+    });
+
+    document.getElementById("importantCount").textContent = important;
+    document.getElementById("reviewCount").textContent = review;
+    document.getElementById("totalCount").textContent = allAlerts.length;
+
+    document.getElementById("unreadCount").textContent =
+        allAlerts.filter(alert =>
+            !readAlerts.has(String(alert.id))
+        ).length;
+}
+
+function renderAlerts() {
+
+    const container = document.getElementById("alertContainer");
+    const filter = document.getElementById("filter").value;
+
+    container.replaceChildren();
+
+    const filtered = allAlerts.filter(alert => {
+
+        const category = getCategory(alert.level);
+        const isRead = readAlerts.has(String(alert.id));
+
+        if (filter === "unread") return !isRead;
+        if (filter !== "all") return category === filter;
+
+        return true;
+    });
+
+    if (filtered.length === 0) {
+
+        container.innerHTML =
+            '<p class="no-alerts">No alerts found.</p>';
+
+        return;
+    }
+
+    filtered.forEach(alert => {
+
+        const category = getCategory(alert.level);
+        const isRead = readAlerts.has(String(alert.id));
+
+        const item = document.createElement("div");
+
+        item.className = "alert-item " + category +
+            (isRead ? "" : " unread");
+
+        const content = document.createElement("div");
+
+        const heading = document.createElement("h3");
+        heading.textContent = alert.title || "Compliance Alert";
+
+        const description = document.createElement("p");
+        description.textContent =
+            alert.description || "Review this compliance requirement.";
+
+        const country = document.createElement("p");
+        country.textContent =
+            "Country: " + (alert.country || "Not specified") +
+            " | Industry: " + (alert.industry || "Not specified");
+
+        content.append(heading, description, country);
+
+        if (alert.reason) {
+            const reason = document.createElement("p");
+            reason.textContent = "AI Reason: " + alert.reason;
+            content.appendChild(reason);
+        }
+
+        if (alert.recommendedAction) {
+            const action = document.createElement("p");
+            action.textContent =
+                "Recommended Action: " + alert.recommendedAction;
+            content.appendChild(action);
+        }
+
+        const date = document.createElement("small");
+
+        date.textContent = alert.createdAt
+            ? "Created: " + new Date(alert.createdAt).toLocaleString()
+            : "Date not available";
+
+        content.appendChild(date);
+
+        const side = document.createElement("div");
+
+        const badge = document.createElement("span");
+        badge.className = "alert-badge";
+
+        badge.textContent =
+            category === "important" ? "Important" :
+            category === "review" ? "Review" : "Normal";
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "read-button";
+
+        button.textContent = isRead
+            ? "Mark as Unread"
+            : "Mark as Read";
+
+        button.addEventListener("click", function() {
+
+            const id = String(alert.id);
+
+            if (readAlerts.has(id)) {
+                readAlerts.delete(id);
+            } else {
+                readAlerts.add(id);
+            }
+
+            localStorage.setItem(
+                READ_KEY,
+                JSON.stringify([...readAlerts])
+            );
+
+            updateSummary();
+            renderAlerts();
+
+        });
+
+        side.append(badge, button);
+
+        item.append(content, side);
+
+        container.appendChild(item);
+
+    });
+}
+
+document.getElementById("filter")
+    .addEventListener("change", renderAlerts);
+
+document.getElementById("refreshButton")
+    .addEventListener("click", loadAlerts);
+
+loadAlerts();
+
+</script>
+
+</body>
+</html>
+

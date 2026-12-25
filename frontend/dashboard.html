@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorderlessAI - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">BorderlessAI</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="compliance.html">Compliance</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="documents.html">Documents</a>
+            <a href="risks.html">Risks</a>
+            <a href="alerts.html">Alerts</a>
+        </div>
+    </nav>
+</header>
+
+<main class="dashboard">
+
+    <h1>Compliance Dashboard</h1>
+    <p class="dashboard-subtitle">
+        Monitor your business compliance status
+    </p>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>Total Regulations</h3>
+            <p class="number" id="totalRegulations">Loading...</p>
+            <span>Regulations in database</span>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Documents</h3>
+            <p class="number" id="totalDocuments">Loading...</p>
+            <span>Uploaded documents</span>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Risks</h3>
+            <p class="number" id="totalRisks">Loading...</p>
+            <span>Identified compliance gaps</span>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>High Risks</h3>
+            <p class="number" id="highRisks">Loading...</p>
+            <span>Important risk alerts</span>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Alerts</h3>
+            <p class="number" id="totalAlerts">Loading...</p>
+            <span>Generated alerts</span>
+        </div>
+
+    </div>
+
+    <section class="dashboard-section">
+        <h2>Regulations in Database</h2>
+        <ul id="regulationActivity">
+            <li>Loading regulations...</li>
+        </ul>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Recent Compliance Activity</h2>
+        <div class="activity" id="recentActivity">
+            <p>Loading activity...</p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+
+const REGULATION_API = `${window.BORDERLESS_API_BASE}/api/regulations`;
+const DOCUMENT_API = `${window.BORDERLESS_API_BASE}/api/documents`;
+const RISK_API = `${window.BORDERLESS_API_BASE}/api/risks`;
+
+
+// Load Regulations
+
+async function loadRegulations() {
+
+    const list = document.getElementById("regulationActivity");
+
+    try {
+
+        const response = await fetch(REGULATION_API);
+
+        if (!response.ok) {
+            throw new Error("Regulation API unavailable");
+        }
+
+        const regulations = await response.json();
+
+        document.getElementById("totalRegulations").textContent =
+            regulations.length;
+
+        list.replaceChildren();
+
+        if (regulations.length === 0) {
+            list.textContent = "No regulations available.";
+            return;
+        }
+
+        regulations.forEach(function(regulation) {
+
+            const li = document.createElement("li");
+
+            li.textContent =
+                (regulation.name || "Regulation") + " - " +
+                (regulation.country || "Country not specified") + " - " +
+                (regulation.industry || "Industry not specified") + " - " +
+                (regulation.status || "Status not specified");
+
+            list.appendChild(li);
+
+        });
+
+    } catch (error) {
+
+        document.getElementById("totalRegulations").textContent =
+            "Not Connected";
+
+        list.textContent =
+            "Regulations API is not connected yet.";
+
+        console.error("Regulation error:", error);
+
+    }
+
+}
+
+
+// Load Documents
+
+async function loadDocuments() {
+
+    try {
+
+        const response = await fetch(DOCUMENT_API);
+
+        if (!response.ok) {
+            throw new Error("Document API unavailable");
+        }
+
+        const documents = await response.json();
+
+        document.getElementById("totalDocuments").textContent =
+            documents.length;
+
+    } catch (error) {
+
+        document.getElementById("totalDocuments").textContent =
+            "Not Connected";
+
+        console.error("Document error:", error);
+
+    }
+
+}
+
+
+// Load Actual Risks from MySQL
+
+async function loadRisksAndAlerts() {
+
+    const activity = document.getElementById("recentActivity");
+
+    try {
+
+        const response = await fetch(RISK_API);
+
+        if (!response.ok) {
+            throw new Error("Risk API request failed");
+        }
+
+        const risks = await response.json();
+
+        if (!Array.isArray(risks)) {
+            throw new Error("Invalid risk data");
+        }
+
+        // Count Risk Levels
+
+        const highRisks = risks.filter(function(risk) {
+            return (risk.level || "").trim().toLowerCase() === "high";
+        });
+
+        const mediumRisks = risks.filter(function(risk) {
+            return (risk.level || "").trim().toLowerCase() === "medium";
+        });
+
+        const lowRisks = risks.filter(function(risk) {
+            return (risk.level || "").trim().toLowerCase() === "low";
+        });
+
+        const pendingRisks = risks.filter(function(risk) {
+            return !["high", "medium", "low"].includes(
+                (risk.level || "").trim().toLowerCase()
+            );
+        });
+
+        // Update Dashboard Cards
+
+        document.getElementById("totalRisks").textContent =
+            risks.length;
+
+        document.getElementById("highRisks").textContent =
+            highRisks.length;
+
+        document.getElementById("totalAlerts").textContent =
+            risks.length;
+
+        // Recent Activity
+
+        activity.replaceChildren();
+
+        const messages = [
+            risks.length + " total compliance risks found.",
+            highRisks.length + " high-risk items identified.",
+            mediumRisks.length + " medium-risk items identified.",
+            lowRisks.length + " low-risk items identified.",
+            pendingRisks.length + " pending risk assessments."
+        ];
+
+        messages.forEach(function(message) {
+
+            const p = document.createElement("p");
+
+            p.textContent = "✓ " + message;
+
+            activity.appendChild(p);
+
+        });
+
+        if (risks.length === 0) {
+
+            const p = document.createElement("p");
+
+            p.textContent = "No compliance risks found yet.";
+
+            activity.appendChild(p);
+
+        }
+
+    } catch (error) {
+
+        console.error("Risk loading error:", error);
+
+        document.getElementById("totalRisks").textContent = "Error";
+        document.getElementById("highRisks").textContent = "Error";
+        document.getElementById("totalAlerts").textContent = "Error";
+
+        activity.textContent =
+            "Unable to load risk data. Check backend connection.";
+
+    }
+
+}
+
+
+// Load Complete Dashboard
+
+async function loadDashboard() {
+
+    await Promise.all([
+        loadRegulations(),
+        loadDocuments(),
+        loadRisksAndAlerts()
+    ]);
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
+
+

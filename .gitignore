@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+application-local.properties
+uploads/
+target/
+node_modules/
+.idea/
+.vscode/
+*.log
+database/*.sql
+frontend/*.lnk

@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorderlessAI - Compliance Check</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .compliance-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .compliance-container h1 {
+            color: #2457a7;
+            margin-bottom: 10px;
+        }
+
+        .compliance-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .compliance-form label {
+            font-weight: 600;
+        }
+
+        .compliance-form input,
+        .compliance-form select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .compliance-form button {
+            grid-column: 1 / -1;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #2457a7;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .compliance-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            white-space: normal;
+        }
+
+        #analysisText {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 650px) {
+            .compliance-form {
+                grid-template-columns: 1fr;
+            }
+
+            .compliance-container {
+                padding: 15px;
+            }
+        }
+    </style>
+    <script src="config.js"></script>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">BorderlessAI</div>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="compliance.html">Compliance</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="documents.html">Documents</a>
+            <a href="risks.html">Risks</a>
+            <a href="alerts.html">Alerts</a>
+        </div>
+    </nav>
+</header>
+
+<main class="compliance-container">
+
+    <h1>Global Compliance Check</h1>
+
+    <p>
+        Enter your business details to explore applicable regulations
+        and identify potential compliance gaps.
+    </p>
+
+    <div class="compliance-form">
+
+        <label for="companyName">Business Name</label>
+        <input type="text" id="companyName"
+               placeholder="Enter business name">
+
+        <label for="country">Country</label>
+        <select id="country">
+            <option value="">Select Country</option>
+            <option value="India">India</option>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Germany">Germany</option>
+            <option value="Canada">Canada</option>
+            <option value="European Union">European Union</option>
+        </select>
+
+        <label for="industry">Industry</label>
+        <select id="industry">
+            <option value="">Select Industry</option>
+            <option value="Technology">Technology</option>
+            <option value="Finance">Finance</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Food">Food</option>
+            <option value="Manufacturing">Manufacturing</option>
+        </select>
+
+        <label for="businessType">Business Type</label>
+        <select id="businessType">
+            <option value="">Select Business Type</option>
+            <option value="Startup">Startup</option>
+            <option value="Small Business">Small Business</option>
+            <option value="Medium Business">Medium Business</option>
+            <option value="Large Enterprise">Large Enterprise</option>
+        </select>
+
+        <button type="button" id="checkButton">
+            Check Compliance
+        </button>
+
+    </div>
+
+    <p id="status" role="status"></p>
+
+    <div id="result" style="display:none;">
+        <h2>AI Compliance Analysis</h2>
+        <h3>Business Details</h3>
+        <p id="businessDetails"></p>
+
+        <h3>Analysis</h3>
+        <div id="analysisText"></div>
+    </div>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkButton = document.getElementById("checkButton");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    checkButton.addEventListener("click", async function () {
+
+        const company = document.getElementById("companyName").value.trim();
+        const country = document.getElementById("country").value;
+        const industry = document.getElementById("industry").value;
+        const businessType = document.getElementById("businessType").value;
+
+        if (!company || !country || !industry || !businessType) {
+            status.textContent = "Please fill in all business details.";
+            status.style.color = "red";
+            return;
+        }
+
+        checkButton.disabled = true;
+        checkButton.textContent = "Analyzing...";
+        status.textContent = "AI is analyzing your business. Please wait...";
+        status.style.color = "#2457a7";
+        result.style.display = "none";
+
+        try {
+            const response = await fetch(
+                `${window.BORDERLESS_API_BASE}/api/ai/compliance`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        company: company,
+                        country: country,
+                        industry: industry,
+                        businessType: businessType
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || data.error || "Server error: " + response.status
+                );
+            }
+
+            if (!data.analysis) {
+                throw new Error("AI response is empty.");
+            }
+
+            document.getElementById("businessDetails").textContent =
+                company + " | " + country + " | " +
+                industry + " | " + businessType;
+
+            document.getElementById("analysisText").textContent =
+                data.analysis;
+
+            result.style.display = "block";
+            status.textContent = "Compliance analysis completed successfully!";
+            status.style.color = "green";
+
+        } catch (error) {
+            console.error("Compliance Error:", error);
+            status.textContent = "Error: " + error.message;
+            status.style.color = "red";
+
+        } finally {
+            checkButton.disabled = false;
+            checkButton.textContent = "Check Compliance";
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
