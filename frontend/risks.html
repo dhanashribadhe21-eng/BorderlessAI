@@ -480,7 +480,39 @@ function showNoRisks() {
     `;
 
 }
+// Load Risks from Backend Database
+async function loadRisks() {
+    const riskContainer = document.getElementById("riskContainer");
+    const status = document.getElementById("assessmentStatus");
 
+    try {
+        status.textContent = "Loading risks from database...";
+
+        const response = await fetch(
+            `${window.BORDERLESS_API_BASE}/api/risks`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load risks");
+        }
+
+        const risks = await response.json();
+
+        if (!Array.isArray(risks) || risks.length === 0) {
+            showNoRisks();
+            status.textContent = "No risks found.";
+            return;
+        }
+
+        status.textContent = "Risks loaded successfully.";
+        displayRisks(risks);
+
+    } catch (error) {
+        console.error("Error loading risks:", error);
+        riskContainer.textContent = "Unable to load risks. Please try again.";
+        status.textContent = "Backend connection failed.";
+    }
+}
 
 // START APPLICATION
 
