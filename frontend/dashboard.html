@@ -40,31 +40,31 @@
     <!-- Dashboard Cards -->
     <div class="dashboard-cards">
 
-        <div class="dashboard-card">
+        <div class="dashboard-card loading" id="regulationCard">
             <h3>Total Regulations</h3>
             <p class="number" id="totalRegulations">Loading...</p>
             <span>Regulations in database</span>
         </div>
 
-        <div class="dashboard-card">
+        <div class="dashboard-card loading" id="documentCard">
             <h3>Total Documents</h3>
             <p class="number" id="totalDocuments">Loading...</p>
             <span>Uploaded documents</span>
         </div>
 
-        <div class="dashboard-card">
+        <div class="dashboard-card loading" id="riskCard">
             <h3>Total Risks</h3>
             <p class="number" id="totalRisks">Loading...</p>
             <span>Identified compliance gaps</span>
         </div>
 
-        <div class="dashboard-card">
+        <div class="dashboard-card loading" id="highRiskCard">
             <h3>High Risks</h3>
             <p class="number" id="highRisks">Loading...</p>
             <span>Important risk alerts</span>
         </div>
 
-        <div class="dashboard-card">
+        <div class="dashboard-card loading" id="alertCard">
             <h3>Total Alerts</h3>
             <p class="number" id="totalAlerts">Loading...</p>
             <span>Generated alerts</span>
@@ -92,7 +92,6 @@
 
 </main>
 
-
 <script>
 
 /* API URLs */
@@ -105,6 +104,23 @@ const DOCUMENT_API =
 
 const RISK_API =
     `${window.BORDERLESS_API_BASE}/api/risks`;
+
+
+/* Remove Loading Animation */
+
+function stopLoading(cardIds) {
+
+    cardIds.forEach(function(id) {
+
+        const card = document.getElementById(id);
+
+        if (card) {
+            card.classList.remove("loading");
+        }
+
+    });
+
+}
 
 
 /* Animated Number Counter */
@@ -210,6 +226,10 @@ async function loadRegulations() {
 
         console.error("Regulation error:", error);
 
+    } finally {
+
+        stopLoading(["regulationCard"]);
+
     }
 
 }
@@ -237,6 +257,10 @@ async function loadDocuments() {
             "Not Connected";
 
         console.error("Document error:", error);
+
+    } finally {
+
+        stopLoading(["documentCard"]);
 
     }
 
@@ -337,6 +361,14 @@ async function loadRisksAndAlerts() {
         activity.textContent =
             "Unable to load risk data. Check backend connection.";
 
+    } finally {
+
+        stopLoading([
+            "riskCard",
+            "highRiskCard",
+            "alertCard"
+        ]);
+
     }
 
 }
@@ -360,5 +392,6 @@ loadDashboard();
 
 </body>
 </html>
+
 
 
