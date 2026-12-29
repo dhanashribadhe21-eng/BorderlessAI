@@ -1,10 +1,13 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>BorderlessAI - Dashboard</title>
+
     <link rel="stylesheet" href="style.css">
     <script src="config.js"></script>
 </head>
@@ -14,6 +17,7 @@
 <header>
     <nav class="navbar">
         <div class="logo">BorderlessAI</div>
+
         <div class="nav-links">
             <a href="index.html">Home</a>
             <a href="compliance.html">Compliance</a>
@@ -28,10 +32,12 @@
 <main class="dashboard">
 
     <h1>Compliance Dashboard</h1>
+
     <p class="dashboard-subtitle">
         Monitor your business compliance status
     </p>
 
+    <!-- Dashboard Cards -->
     <div class="dashboard-cards">
 
         <div class="dashboard-card">
@@ -66,15 +72,19 @@
 
     </div>
 
+    <!-- Regulations -->
     <section class="dashboard-section">
         <h2>Regulations in Database</h2>
+
         <ul id="regulationActivity">
             <li>Loading regulations...</li>
         </ul>
     </section>
 
+    <!-- Recent Activity -->
     <section class="dashboard-section">
         <h2>Recent Compliance Activity</h2>
+
         <div class="activity" id="recentActivity">
             <p>Loading activity...</p>
         </div>
@@ -82,18 +92,80 @@
 
 </main>
 
+
 <script>
 
-const REGULATION_API = `${window.BORDERLESS_API_BASE}/api/regulations`;
-const DOCUMENT_API = `${window.BORDERLESS_API_BASE}/api/documents`;
-const RISK_API = `${window.BORDERLESS_API_BASE}/api/risks`;
+/* API URLs */
+
+const REGULATION_API =
+    `${window.BORDERLESS_API_BASE}/api/regulations`;
+
+const DOCUMENT_API =
+    `${window.BORDERLESS_API_BASE}/api/documents`;
+
+const RISK_API =
+    `${window.BORDERLESS_API_BASE}/api/risks`;
 
 
-// Load Regulations
+/* Animated Number Counter */
+
+function animateCounter(element, target) {
+
+    const duration = 1200;
+    const startTime = performance.now();
+
+    element.classList.add("counting");
+
+    function update(currentTime) {
+
+        const progress = Math.min(
+            (currentTime - startTime) / duration,
+            1
+        );
+
+        const easedProgress =
+            1 - Math.pow(1 - progress, 3);
+
+        const currentValue =
+            Math.floor(target * easedProgress);
+
+        element.textContent = currentValue;
+
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        } else {
+            element.textContent = target;
+            element.classList.remove("counting");
+        }
+
+    }
+
+    requestAnimationFrame(update);
+
+}
+
+
+/* Update Dashboard Number */
+
+function updateNumber(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (typeof value === "number" && Number.isFinite(value)) {
+        animateCounter(element, value);
+    } else {
+        element.textContent = value;
+    }
+
+}
+
+
+/* Load Regulations */
 
 async function loadRegulations() {
 
-    const list = document.getElementById("regulationActivity");
+    const list =
+        document.getElementById("regulationActivity");
 
     try {
 
@@ -105,8 +177,7 @@ async function loadRegulations() {
 
         const regulations = await response.json();
 
-        document.getElementById("totalRegulations").textContent =
-            regulations.length;
+        updateNumber("totalRegulations", regulations.length);
 
         list.replaceChildren();
 
@@ -144,7 +215,7 @@ async function loadRegulations() {
 }
 
 
-// Load Documents
+/* Load Documents */
 
 async function loadDocuments() {
 
@@ -158,8 +229,7 @@ async function loadDocuments() {
 
         const documents = await response.json();
 
-        document.getElementById("totalDocuments").textContent =
-            documents.length;
+        updateNumber("totalDocuments", documents.length);
 
     } catch (error) {
 
@@ -173,11 +243,12 @@ async function loadDocuments() {
 }
 
 
-// Load Actual Risks from MySQL
+/* Load Risks and Alerts */
 
 async function loadRisksAndAlerts() {
 
-    const activity = document.getElementById("recentActivity");
+    const activity =
+        document.getElementById("recentActivity");
 
     try {
 
@@ -192,8 +263,6 @@ async function loadRisksAndAlerts() {
         if (!Array.isArray(risks)) {
             throw new Error("Invalid risk data");
         }
-
-        // Count Risk Levels
 
         const highRisks = risks.filter(function(risk) {
             return (risk.level || "").trim().toLowerCase() === "high";
@@ -213,18 +282,17 @@ async function loadRisksAndAlerts() {
             );
         });
 
-        // Update Dashboard Cards
 
-        document.getElementById("totalRisks").textContent =
-            risks.length;
+        /* Update Dashboard Cards */
 
-        document.getElementById("highRisks").textContent =
-            highRisks.length;
+        updateNumber("totalRisks", risks.length);
 
-        document.getElementById("totalAlerts").textContent =
-            risks.length;
+        updateNumber("highRisks", highRisks.length);
 
-        // Recent Activity
+        updateNumber("totalAlerts", risks.length);
+
+
+        /* Recent Activity */
 
         activity.replaceChildren();
 
@@ -261,7 +329,9 @@ async function loadRisksAndAlerts() {
         console.error("Risk loading error:", error);
 
         document.getElementById("totalRisks").textContent = "Error";
+
         document.getElementById("highRisks").textContent = "Error";
+
         document.getElementById("totalAlerts").textContent = "Error";
 
         activity.textContent =
@@ -272,7 +342,7 @@ async function loadRisksAndAlerts() {
 }
 
 
-// Load Complete Dashboard
+/* Load Complete Dashboard */
 
 async function loadDashboard() {
 
