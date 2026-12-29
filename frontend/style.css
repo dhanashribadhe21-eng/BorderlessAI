@@ -820,3 +820,72 @@ select:focus {
         padding: 22px;
     }
 }
+
+
+
+/* BorderlessAI Modern Animations */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+h1 {
+    background: linear-gradient(
+        90deg,
+        #38bdf8,
+        #a78bfa,
+        #38bdf8
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientMove 4s linear infinite;
+}
+
+@keyframes gradientMove {
+    to {
+        background-position: 200% center;
+    }
+}
+
+/* Smooth Card Animation */
+.card, .feature-card, .stat-card {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.card:hover, .feature-card:hover, .stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(56, 189, 248, 0.2);
+}
+
+/* Button Animation */
+button, .btn {
+    transition: all 0.3s ease;
+}
+
+button:hover, .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+}
+
+/* Page Fade In */
+body {
+    animation: pageFade 0.8s ease;
+}
+
+@keyframes pageFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
