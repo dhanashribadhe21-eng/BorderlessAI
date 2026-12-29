@@ -33,6 +33,14 @@
 
     <h1>Compliance Dashboard</h1>
 
+    <!-- Refresh Button -->
+    <button
+        id="refreshDashboard"
+        class="refresh-btn"
+        onclick="refreshDashboard()">
+        ↻ Refresh Dashboard
+    </button>
+
     <p class="dashboard-subtitle">
         Monitor your business compliance status
     </p>
@@ -74,20 +82,24 @@
 
     <!-- Regulations -->
     <section class="dashboard-section">
+
         <h2>Regulations in Database</h2>
 
         <ul id="regulationActivity">
             <li>Loading regulations...</li>
         </ul>
+
     </section>
 
     <!-- Recent Activity -->
     <section class="dashboard-section">
+
         <h2>Recent Compliance Activity</h2>
 
         <div class="activity" id="recentActivity">
             <p>Loading activity...</p>
         </div>
+
     </section>
 
 </main>
@@ -386,12 +398,44 @@ async function loadDashboard() {
 
 }
 
+
+/* Refresh Dashboard */
+
+async function refreshDashboard() {
+
+    const button =
+        document.getElementById("refreshDashboard");
+
+    button.disabled = true;
+    button.textContent = "↻ Refreshing...";
+
+    document.querySelectorAll(".dashboard-card").forEach(function(card) {
+        card.classList.add("loading");
+    });
+
+    try {
+
+        await loadDashboard();
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "↻ Refresh Dashboard";
+
+    }
+
+}
+
+
+/* Initial Dashboard Load */
+
 loadDashboard();
 
 </script>
 
 </body>
 </html>
+
 
 
 
