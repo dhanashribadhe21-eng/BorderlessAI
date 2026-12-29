@@ -1580,3 +1580,29 @@ body {
     cursor: wait;
 }
 
+/* Remove Globe Country Markers */
+.country-marker {
+    display: none !important;
+}
+
+/* Remove Globe Network Connections */
+.network-line {
+    display: none !important;
+}
+
+/* Keep Globe Animation */
+.globe-inner {
+    animation: rotateGlobe 25s linear infinite;
+}
+
+/* Smooth Globe Rotation */
+@keyframes rotateGlobe {
+    from {
+        transform: rotateY(0deg);
+    }
+    to {
+        transform: rotateY(360deg);
+    }
+}
+
+
