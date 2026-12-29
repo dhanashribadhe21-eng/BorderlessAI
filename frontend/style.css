@@ -889,3 +889,232 @@ body {
     }
 }
 
+/* =====================================
+   BORDERLESSAI - FUTURISTIC UI
+===================================== */
+
+:root {
+    --ai-blue: #38bdf8;
+    --ai-purple: #8b5cf6;
+    --ai-green: #18a86b;
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Animated background */
+body {
+    overflow-x: hidden;
+    background: linear-gradient(
+        -45deg,
+        #f7faf9,
+        #eaf6ff,
+        #f3edff,
+        #f7faf9
+    );
+    background-size: 400% 400%;
+    animation: backgroundFlow 15s ease infinite;
+}
+
+@keyframes backgroundFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Gradient headings */
+h1 {
+    background: linear-gradient(
+        90deg,
+        #18a86b,
+        #38bdf8,
+        #8b5cf6,
+        #18a86b
+    );
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientText 6s linear infinite;
+}
+
+@keyframes gradientText {
+    to { background-position: 300% center; }
+}
+
+/* Hero animation */
+.hero-content {
+    animation: slideLeft 1s ease both;
+}
+
+.compliance-card {
+    animation: floatCard 5s ease-in-out infinite;
+}
+
+@keyframes slideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+/* Feature cards */
+.feature-card,
+.dashboard-card,
+.risk-card,
+.compliance-form,
+.upload-box,
+.documents-list,
+.risk-list,
+.alert-list {
+    transition: transform 0.4s ease,
+                box-shadow 0.4s ease;
+}
+
+.feature-card:hover,
+.dashboard-card:hover,
+.risk-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(56, 189, 248, 0.2);
+}
+
+/* Buttons */
+button,
+.primary-btn,
+.secondary-btn,
+.login-btn {
+    transition: all 0.3s ease;
+}
+
+button:hover,
+.primary-btn:hover,
+.secondary-btn:hover,
+.login-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(24, 168, 107, 0.25);
+}
+
+/* Navigation */
+header {
+    backdrop-filter: blur(15px);
+    transition: box-shadow 0.3s ease;
+}
+
+nav a,
+.nav-links a {
+    transition: color 0.3s ease;
+}
+
+nav a:hover,
+.nav-links a:hover {
+    color: var(--ai-blue);
+}
+
+/* Glowing icons */
+.icon {
+    animation: iconGlow 3s ease-in-out infinite;
+}
+
+@keyframes iconGlow {
+    0%, 100% {
+        filter: drop-shadow(0 0 2px #38bdf8);
+    }
+    50% {
+        filter: drop-shadow(0 0 12px #8b5cf6);
+    }
+}
+
+/* Progress bar animation */
+.progress-bar {
+    animation: progressGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes progressGlow {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.4); }
+}
+
+/* Form focus effects */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--ai-blue);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    transition: all 0.3s ease;
+}
+
+/* Page entrance */
+body {
+    animation: pageEntrance 0.8s ease both,
+               backgroundFlow 15s ease infinite;
+}
+
+@keyframes pageEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dashboard number glow */
+.dashboard-card .number,
+.score h2 {
+    transition: text-shadow 0.3s ease;
+}
+
+.dashboard-card:hover .number {
+    text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+}
+
+/* Scroll reveal - supported by JS below */
+.reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-content {
+        animation-duration: 0.7s;
+    }
+
+    .feature-card:hover,
+    .dashboard-card:hover,
+    .risk-card:hover {
+        transform: translateY(-4px);
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
