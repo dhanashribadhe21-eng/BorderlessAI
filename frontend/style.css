@@ -1357,3 +1357,62 @@ body {
     text-decoration: none;
 }
 
+/* ==================================
+   GLOWING COUNTRY MARKERS
+================================== */
+
+.globe {
+    position: relative;
+}
+
+.country-marker {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #7dffbd;
+    border: 2px solid white;
+    border-radius: 50%;
+    z-index: 5;
+    box-shadow:
+        0 0 8px #7dffbd,
+        0 0 18px #18a86b,
+        0 0 30px #18a86b;
+    animation: markerPulse 2s infinite ease-in-out;
+}
+
+.marker-india {
+    top: 58%;
+    left: 70%;
+}
+
+.marker-europe {
+    top: 35%;
+    left: 53%;
+    animation-delay: 0.4s;
+}
+
+.marker-america {
+    top: 43%;
+    left: 25%;
+    animation-delay: 0.8s;
+}
+
+.marker-asia {
+    top: 38%;
+    left: 78%;
+    animation-delay: 1.2s;
+}
+
+@keyframes markerPulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.7);
+        opacity: 0.65;
+    }
+}
+
+
