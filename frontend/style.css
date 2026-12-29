@@ -1415,4 +1415,69 @@ body {
     }
 }
 
+/* ==================================
+   ANIMATED GLOBAL NETWORK CONNECTIONS
+================================== */
+
+.globe .network-line {
+    position: absolute;
+    z-index: 4;
+    height: 2px;
+    border-radius: 50%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ffffff,
+        #7dffbd,
+        #ffffff,
+        transparent
+    );
+    box-shadow:
+        0 0 8px #7dffbd,
+        0 0 15px #18a86b;
+    transform-origin: left center;
+    animation: networkFlow 3s ease-in-out infinite;
+}
+
+.network-one {
+    width: 155px;
+    top: 42%;
+    left: 25%;
+    transform: rotate(18deg);
+}
+
+.network-two {
+    width: 125px;
+    top: 58%;
+    left: 32%;
+    transform: rotate(-28deg);
+    animation-delay: 1s !important;
+}
+
+.network-three {
+    width: 145px;
+    top: 35%;
+    left: 42%;
+    transform: rotate(55deg);
+    animation-delay: 2s !important;
+}
+
+@keyframes networkFlow {
+    0%, 100% {
+        opacity: 0.2;
+        filter: brightness(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        filter: brightness(1.8);
+    }
+}
+
+/* Keep network elements inside globe */
+.globe {
+    overflow: hidden;
+}
+
+
 
