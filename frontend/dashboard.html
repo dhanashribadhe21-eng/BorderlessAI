@@ -1,4 +1,6 @@
 
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -406,6 +408,10 @@ async function refreshDashboard() {
     const button =
         document.getElementById("refreshDashboard");
 
+    if (button.disabled) {
+        return;
+    }
+
     button.disabled = true;
     button.textContent = "↻ Refreshing...";
 
@@ -431,11 +437,16 @@ async function refreshDashboard() {
 
 loadDashboard();
 
+
+/* Auto Refresh Every 30 Seconds */
+
+setInterval(function() {
+
+    loadDashboard();
+
+}, 30000);
+
 </script>
 
 </body>
 </html>
-
-
-
-
