@@ -1558,4 +1558,25 @@ body {
         left: 100%;
     }
 }
+.refresh-btn {
+    background: #18a86b;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 12px 0 20px;
+    transition: 0.3s ease;
+}
+
+.refresh-btn:hover {
+    background: #128653;
+    transform: translateY(-3px);
+}
+
+.refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
 
